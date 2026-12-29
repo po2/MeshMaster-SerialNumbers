@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+- The operating system has its own column (it can be sorted and hidden), so every computer takes a single row.
+
 ## 0.3.2
 - Smaller text and tighter rows in the new UI, so more data fits on the screen.
 

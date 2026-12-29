@@ -7,7 +7,7 @@ A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin to **search the s
 - **Opening:** the barcode icon at the bottom of MeshCentral's left menu (new and classic UI). The page opens inside MeshCentral and stays open after F5.
 - **Look:** like MeshCentral's *My Users* page, with the theme and light/dark mode selected in MeshCentral.
 - **Search:** by serial number (all kinds), computer name, manufacturer, model, asset tag and UUID. Spaces, dashes, underscores, dots, colons and slashes are ignored, and the matching part is highlighted.
-- **List:** computer (with online/offline mark and OS), group, manufacturer, model, serial numbers and the date of the data. Click a header to sort.
+- **List:** computer (with online/offline mark), OS, group, manufacturer, model, serial numbers and the date of the data. Click a header to sort.
 - **Columns:** the *Columns* icon on the right of the toolbar chooses which columns are shown, *Asset tag* and *UUID* included (hidden by default). The choice is kept in the browser. Search and CSV always use all the data.
 - **Filter and actions:** the *only without a serial number* filter, **Download CSV** (the rows shown, for Excel: `;`, UTF-8) and **Refresh**. Click a computer to open it in MeshCentral.
 - **Data source:** the same as the device's *Details* tab, which MeshCentral saves when the agent connects. Nothing runs on the computers, and offline computers are included with their last known data.

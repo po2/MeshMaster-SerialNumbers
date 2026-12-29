@@ -292,18 +292,21 @@ test('browser: choice of columns', () => {
         return { run: (s) => vm.runInContext(s, c), heads: () => [...els.out.innerHTML.matchAll(/<th [^>]*>([^<]*)/g)].map((m) => m[1].replace(/ [▲▼]/, '')), cells: () => els.out.innerHTML.split('<td').length - 1, els };
     };
     let p = open();
-    assert.deepStrictEqual(p.heads(), ['Computer', 'Group', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'Data from']);
+    assert.deepStrictEqual(p.heads(), ['Computer', 'OS', 'Group', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'Data from']);
     assert.ok(p.els.out.innerHTML.includes('class="pcicon j1 gray"'), 'offline icon');
     p.run('rows[0].online = true; rows[0].icon = 3; render();');
     assert.ok(p.els.out.innerHTML.includes('class="pcicon j3"'), 'online icon');
-    p.run('setColumn("uuid", true); sortBy("group"); setColumn("group", false); setColumn("name", false);');
-    const want = ['Computer', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'UUID', 'Data from'];
+    p.run('rows = [{ id: "a", name: "A", os: "Ubuntu 24.04" }, { id: "b", name: "B", os: "Microsoft Windows 11 Pro" }, { id: "c", name: "C", os: "Debian" }]; sortBy("os");');
+    assert.deepStrictEqual([...p.els.out.innerHTML.matchAll(/<td class="os" title="([^"]*)">([^<]*)/g)].map((m) => m[2]), ['Debian', 'Ubuntu 24.04', 'Windows 11 Pro'], 'sorted as shown');
+    assert.ok(p.els.out.innerHTML.includes('title="Microsoft Windows 11 Pro"'));
+    p.run('rows = rows.slice(0, 1); setColumn("uuid", true); sortBy("group"); setColumn("group", false); setColumn("name", false);');
+    const want = ['Computer', 'OS', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'UUID', 'Data from'];
     assert.deepStrictEqual(p.heads(), want, 'the name always stays');
     assert.strictEqual(p.cells(), want.length);
     assert.strictEqual(p.run('sortKey'), 'name', 'not sorted by a hidden column');
     p = open();
     assert.deepStrictEqual(p.heads(), want, 'remembered');
     p.run('resetColumns()');
-    assert.strictEqual(p.heads().length, 8);
-    for (const bad of ['{broken', 'null', '5']) { store.meshmasterserialsColumns = bad; assert.strictEqual(open().heads().length, 8, bad); }
+    assert.strictEqual(p.heads().length, 9);
+    for (const bad of ['{broken', 'null', '5']) { store.meshmasterserialsColumns = bad; assert.strictEqual(open().heads().length, 9, bad); }
 });

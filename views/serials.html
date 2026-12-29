@@ -81,16 +81,16 @@
     #out th { position: sticky; top: 0; z-index: 1; box-shadow: 0 -2px 0 var(--page-bg, #fff); cursor: pointer; user-select: none; white-space: nowrap; }
     /* newer UI: smaller than MeshCentral's own tables, so more rows and columns fit (the classic UI is 13px already) */
     html[data-bs-theme] #out, html[data-bs-theme] .tools label, html[data-bs-theme] #count, html[data-bs-theme] #colmenu { font-size: 13px; line-height: 1.35; }
-    #out table.bs th, #out table.bs td { padding: 4px 8px; }
+    #out table.bs th, #out table.bs td { padding: 4px 6px; }
     #out table:not(.bs) th, #out table:not(.bs) td { padding: 4px 6px; border-bottom: 1px solid rgba(128, 128, 128, .4); }
     #out table:not(.bs) th { background: var(--page-bg, #fff); color: gray; }
     #out table:not(.bs) tr:hover td { background: rgba(128, 128, 128, .15); }
-    td.sn { white-space: nowrap; }
     .pc { display: flex; }
     .pcicon { flex: none; margin: 1px 8px 0 0; }
     body:not(.framed) .pcicon { width: 16px; height: 16px; background: url(images/icons16.png) calc(var(--n) * -16px) 0; }
     body:not(.framed) .gray { filter: grayscale(100%) opacity(60%); }
-    .os { white-space: nowrap; }
+    #out td { white-space: nowrap; }     /* one line per computer */
+    td.os { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
     .muted { opacity: .65; }
     .err { color: #dc3545; }
     .note { margin: 8px; }
@@ -120,7 +120,7 @@ var BASE = 'pluginadmin.ashx?pin=meshmasterserials';
 var rows = [], sortKey = 'name', sortDir = 1, shown = [];
 // key, header, shown unless the user chooses otherwise. The computer's name is always shown.
 var COLS = [
-    ['name', 'Computer', true], ['group', 'Group', true], ['manufacturer', 'Manufacturer', true], ['model', 'Model', true],
+    ['name', 'Computer', true], ['os', 'OS', true], ['group', 'Group', true], ['manufacturer', 'Manufacturer', true], ['model', 'Model', true],
     ['serial', 'Serial number', true], ['chassisSerial', 'Chassis serial number', true], ['boardSerial', 'Motherboard serial number', true],
     ['assetTag', 'Asset tag', false], ['uuid', 'UUID', false], ['time', 'Data from', true]
 ];
@@ -196,10 +196,13 @@ function toggleMenu(open) {
 
 function sortBy(k) { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } render(); }
 
+// "Microsoft Windows 11 Pro" -> "Windows 11 Pro" in the table (the full name is in the tooltip and the CSV)
+function osName(s) { return String(s || '').replace(/^Microsoft (?=Windows)/, ''); }
+
 function td(k, r, i, q) {
     switch (k) {
-        case 'name': return '<td><div class="pc">' + icon(r) + '<div><a href="#" onclick="openDevice(' + i + '); return false">' + hl(r.name, q) + '</a>'
-            + (r.os ? '<div class="os muted">' + esc(r.os) + '</div>' : '') + '</div></div></td>';
+        case 'name': return '<td><div class="pc">' + icon(r) + '<div><a href="#" onclick="openDevice(' + i + '); return false">' + hl(r.name, q) + '</a></div></div></td>';
+        case 'os': return '<td class="os" title="' + esc(r.os) + '">' + esc(osName(r.os)) + '</td>';
         case 'group': return '<td>' + esc(r.group) + '</td>';
         case 'manufacturer': case 'model': return '<td>' + hl(r[k], q) + '</td>';
         case 'serial': return '<td class="sn">' + (r.serial ? hl(r.serial, q) : '<span class="muted">—</span>') + '</td>';
@@ -214,6 +217,7 @@ function render() {
     shown.sort(function (a, b) {
         var x = a[sortKey], y = b[sortKey];
         if (sortKey === 'time') return ((x || 0) - (y || 0)) * sortDir;
+        if (sortKey === 'os') { x = osName(x); y = osName(y); }
         return String(x || '').localeCompare(String(y || ''), undefined, { sensitivity: 'base', numeric: true }) * sortDir;
     });
     document.getElementById('count').innerHTML = 'Showing ' + shown.length + ' of ' + rows.length + ' computers';
