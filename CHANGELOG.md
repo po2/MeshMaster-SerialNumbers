@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.3
+- Fixed: while the search is open, the left menu of the new UI no longer also marks *My Devices* (or the page you came from), only this plugin's item.
+
 ## 0.4.2
 - The page title has the same style, size and position as *My Devices*, in every theme.
 

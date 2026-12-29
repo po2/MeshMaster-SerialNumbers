@@ -155,8 +155,9 @@ module.exports.meshmasterserials = function (parent) {
             if (back) back.style.display = 'none';
             var sub = document.getElementById('ServerSubMenuSpan');
             if (sub) sub.style.display = 'none';
-            var others = document.querySelectorAll('#page_leftbar .lbbuttonsel, #page_leftbar .lbbuttonsel2');
-            for (var i = 0; i < others.length; i++) if (others[i] !== item) { others[i].classList.remove('lbbuttonsel'); others[i].classList.remove('lbbuttonsel2'); }
+            // the newer UI marks the selected item also with "active" (Bootstrap): off the other items too
+            var others = document.querySelectorAll('#page_leftbar .lbbuttonsel, #page_leftbar .lbbuttonsel2, #page_leftbar .active');
+            for (var i = 0; i < others.length; i++) if (others[i] !== item) { others[i].classList.remove('lbbuttonsel'); others[i].classList.remove('lbbuttonsel2'); others[i].classList.remove('active'); }
         };
         // again after the other plugins' page-change hooks (one may put its title back on a panel that is not its own)
         if (ours) { hide(); setTimeout(function () { if (window.meshmasterSerialsHid) hide(); }, 0); }

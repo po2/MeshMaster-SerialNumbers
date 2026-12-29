@@ -149,14 +149,14 @@ function fakeDom(modern) {
     };
     const nav = mk('nav'), bar = mk('div'), server = mk('a'), h1 = mk('h1'), back = mk('div'), sub = mk('span'), frame = mk('iframe'), title = mk('span');
     bar.querySelector = (q) => (q === 'nav' && modern) ? nav : null;
-    server.className = 'nav-link lbbuttonsel';
+    server.className = 'nav-link active lbbuttonsel';
     h1.firstChild = { nodeType: 3, nodeValue: 'My Server Plugins - ' };
     Object.assign(els, { page_leftbar: bar, LeftMenuMyServer: server, p43BackButton: back, ServerSubMenuSpan: sub, p43iframe: frame, p43title: title });
     const document = {
         getElementById: (id) => els[id] || null,
         createElement: mk,
         querySelector: (q) => (q === '#p43 h1') ? h1 : null,
-        querySelectorAll: () => [server].filter((x) => x.classList.contains('lbbuttonsel') || x.classList.contains('lbbuttonsel2'))
+        querySelectorAll: () => [server].filter((x) => x.classList.contains('lbbuttonsel') || x.classList.contains('lbbuttonsel2') || x.classList.contains('active'))
     };
     return { document, els, nav, bar, server, h1, back, sub, frame, title };
 }
@@ -193,6 +193,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     assert.strictEqual(d.back.style.display, 'none');
     assert.strictEqual(d.sub.style.display, 'none');
     assert.ok(item.classList.contains('lbbuttonsel') && !d.server.classList.contains('lbbuttonsel'));
+    assert.ok(item.classList.contains('active') && !d.server.classList.contains('active'), 'no other item marked "active" (newer UI)');
 
     // elsewhere, then MeshCentral's plugin list: its own panel again
     vm.runInContext('pluginHandler.meshmasterserials.goPageEnd(42);', ctx);
