@@ -64,6 +64,8 @@
     .framed h2 { display: none; }
     .style14.tools { height: auto; width: auto; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; }
     .cols { position: relative; }
+    #colbtn { display: flex; padding: 5px; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; }     /* plain icon, as the settings icon in My Users */
+    #colbtn:hover, #colbtn[aria-expanded=true] { background: rgba(128, 128, 128, .3); }
     #colmenu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; box-sizing: border-box; max-height: calc(100vh - 60px); overflow: auto; padding: 8px 12px; white-space: nowrap;
         background: var(--bs-body-bg, var(--page-bg, #fff)); border: 1px solid rgba(128, 128, 128, .5); border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
     #colmenu[hidden] { display: none; }
@@ -100,7 +102,9 @@
     <label><input id="onlyMissing" type="checkbox" class="form-check-input" onchange="render()" /> only without a serial number</label>
     <span id="count" class="muted"></span>
     <div class="cols" id="cols">
-        <input type="button" id="colbtn" class="btn btn-secondary btn-sm" value="Columns" aria-haspopup="true" aria-expanded="false" aria-controls="colmenu" onclick="toggleMenu()" />
+        <button type="button" id="colbtn" title="Columns" aria-label="Columns" aria-haspopup="true" aria-expanded="false" aria-controls="colmenu" onclick="toggleMenu()">
+            <svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 1a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 5h4v9H2zm6 0h3v9H8zm5 0h3v9h-3z"/></svg>
+        </button>
         <div id="colmenu" role="group" aria-label="Columns" hidden></div>
     </div>
 </div>
