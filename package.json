@@ -1,6 +1,6 @@
 {
   "name": "meshcentral-meshmasterserials",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "MeshCentral plugin: search the computers' serial numbers (BIOS, motherboard, chassis)",
   "scripts": {

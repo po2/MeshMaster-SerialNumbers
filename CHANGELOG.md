@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+- Fixed: a thin line of the scrolled rows was visible above the table header.
+
 ## 0.1.2
 - The whole plugin is now in English: page, menu item, messages, CSV headers and file name, and documentation.
 - Dates are shown in the format of the user's browser.
