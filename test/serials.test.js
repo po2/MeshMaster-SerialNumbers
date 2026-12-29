@@ -12,7 +12,7 @@ const NODES = [
     { _id: 'node//gone', name: 'Obrisana grupa', meshid: 'mesh//deleted' }
 ];
 const SYSINFO = [
-    { _id: 'sinode//dell', time: 1764800000000, hardware: { identifiers: { bios_serial: '7XK2LM3', board_serial: '/7XK2LM3/CNFCW0012A00XX/', chassis_serial: '7XK2LM3', chassis_manufacturer: 'Dell Inc.', product_name: 'OptiPlex 7090', product_uuid: '4C4C4544-0058-4B10-8032-B7C04F4C4D33' } } },
+    { _id: 'sinode//dell', time: 1764800000000, hardware: { identifiers: { bios_serial: 'TEST001', board_serial: '/TEST001/BOARD001/', chassis_serial: 'TEST001', chassis_manufacturer: 'Dell Inc.', product_name: 'OptiPlex 7090', product_uuid: '00000000-0000-0000-0000-000000000001' } } },
     { _id: 'sinode//oem', time: 1764700000000, hardware: { identifiers: { bios_serial: 'To be filled by O.E.M.', board_serial: 'MB-1234 5678', chassis_serial: 'Default string', board_vendor: 'ASUSTeK COMPUTER INC.', board_name: 'PRIME B460M-A', product_name: 'System Product Name' } } },
     { _id: 'sinode//lin', time: 1764600000000, hardware: { linux: { product_serial: 'CZJ1234ABC', sys_vendor: 'HP', product_name: 'ProLiant DL380 Gen10' }, identifiers: {} } }
 ];
@@ -45,7 +45,7 @@ test('rows: serials, placeholders, fallbacks', () => {
     const rows = JSON.parse(res.body).rows;
     assert.deepStrictEqual(rows.map((r) => r.name), ['Novi', 'PC-Racunovodstvo', 'pc-skladiste', 'server1'], 'deleted group left out, sorted by name');
     const dell = rows[1];
-    assert.strictEqual(dell.serial, '7XK2LM3');
+    assert.strictEqual(dell.serial, 'TEST001');
     assert.strictEqual(dell.manufacturer, 'Dell Inc.');
     assert.strictEqual(dell.model, 'OptiPlex 7090');
     assert.strictEqual(dell.online, true);
