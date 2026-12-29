@@ -75,7 +75,8 @@ test('rights: every user sees only devices with the Device Details right', () =>
 });
 
 test('database: read once for many requests, rights still checked for each one', (t) => {
-    t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+    let now = 1000000;
+    t.mock.method(Date, 'now', () => now);
     let allowed = true, reads = 0;
     const plugin = env((user) => (allowed && user._id === 'user//ana') ? DETAILS : 0);
     const db = plugin.meshServer.db, orig = db.GetAllTypeNoTypeField, pending = [];
@@ -96,7 +97,7 @@ test('database: read once for many requests, rights still checked for each one',
     get(plugin, { api: 'serials' }, { _id: 'user/other/x', domain: 'other' }); flush();
     assert.strictEqual(reads, 4, 'another domain has its own data');
 
-    t.mock.timers.tick(10000);
+    now += 10000;
     get(plugin, { api: 'serials' }, ana); flush();
     assert.strictEqual(reads, 6, 'read again after 10 seconds');
 });
