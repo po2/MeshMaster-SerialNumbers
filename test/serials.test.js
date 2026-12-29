@@ -266,7 +266,7 @@ test('browser: serial number search page logic', () => {
     // search + highlight in views/serials.html: matching ignores spaces/dashes
     const html = fs.readFileSync(path.join(__dirname, '..', 'views', 'serials.html'), 'utf8');
     const script = /<body>[\s\S]*<script>([\s\S]*)<\/script>/.exec(html)[1].replace(/\nload\(\);\s*$/, '\n');
-    const c2 = vm.createContext({ document: { body: { className: '' } } });
+    const c2 = vm.createContext({ document: { body: { className: '' }, addEventListener() { } }, window: { addEventListener() { } } });
     vm.runInContext(script, c2);
     const r = { name: 'PC-1', serial: 'MB-1234 5678', model: 'X' };
     assert.ok(vm.runInContext('matches', c2)(r, vm.runInContext('norm', c2)('12345 678')));
@@ -274,4 +274,31 @@ test('browser: serial number search page logic', () => {
     assert.strictEqual(vm.runInContext('hl', c2)('MB-1234 5678', '345'), 'MB-12<mark>34 5</mark>678');
     assert.strictEqual(vm.runInContext('hl', c2)('<b>', 'b'), '&lt;<mark>b</mark>&gt;');
     assert.strictEqual(vm.runInContext('cell', c2)('=cmd'), "'=cmd");
+});
+
+test('browser: choice of columns', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'views', 'serials.html'), 'utf8');
+    const script = /<body>[\s\S]*<script>([\s\S]*)<\/script>/.exec(html)[1].replace(/\nload\(\);\s*$/, '\n');
+    const store = {};
+    const open = () => {
+        const els = {};
+        const document = { getElementById: (id) => els[id] || (els[id] = { value: '', focus() { }, setAttribute() { } }), documentElement: { hasAttribute: () => true }, body: { classList: { add() { } } }, addEventListener() { } };
+        const c = vm.createContext({ document, localStorage: { getItem: (k) => (k in store) ? store[k] : null, setItem: (k, v) => { store[k] = v; } } });
+        c.window = { top: null, addEventListener() { } }; c.window.top = c.window;
+        vm.runInContext(script, c);
+        vm.runInContext('rows = [{ id: "n", name: "PC-1", group: "G", serial: "S1", uuid: "U-1", assetTag: "A1" }]; render();', c);
+        return { run: (s) => vm.runInContext(s, c), heads: () => [...els.out.innerHTML.matchAll(/<th [^>]*>([^<]*)/g)].map((m) => m[1].replace(/ [▲▼]/, '')), cells: () => els.out.innerHTML.split('<td').length - 1, els };
+    };
+    let p = open();
+    assert.deepStrictEqual(p.heads(), ['Computer', 'Group', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'Data from']);
+    p.run('setColumn("uuid", true); sortBy("group"); setColumn("group", false); setColumn("name", false);');
+    const want = ['Computer', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'UUID', 'Data from'];
+    assert.deepStrictEqual(p.heads(), want, 'the name always stays');
+    assert.strictEqual(p.cells(), want.length);
+    assert.strictEqual(p.run('sortKey'), 'name', 'not sorted by a hidden column');
+    p = open();
+    assert.deepStrictEqual(p.heads(), want, 'remembered');
+    p.run('resetColumns()');
+    assert.strictEqual(p.heads().length, 8);
+    for (const bad of ['{broken', 'null', '5']) { store.meshmasterserialsColumns = bad; assert.strictEqual(open().heads().length, 8, bad); }
 });
