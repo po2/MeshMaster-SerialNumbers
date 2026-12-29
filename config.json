@@ -1,7 +1,7 @@
 {
   "name": "Mesh Master - Serial Numbers",
   "shortName": "meshmasterserials",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "po2",
   "description": "Pretraga serijskih brojeva računala (BIOS, matična ploča, kućište), proizvođača i modela iz podataka koje MeshCentral već ima.",
   "hasAdminPanel": true,

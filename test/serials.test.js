@@ -74,6 +74,50 @@ test('rights: every user sees only devices with the Device Details right', () =>
     assert.deepStrictEqual(ivo, []);
 });
 
+test('database: read once for many requests, rights still checked for each one', (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+    let allowed = true, reads = 0;
+    const plugin = env((user) => (allowed && user._id === 'user//ana') ? DETAILS : 0);
+    const db = plugin.meshServer.db, orig = db.GetAllTypeNoTypeField, pending = [];
+    db.GetAllTypeNoTypeField = (type, d, f) => { reads++; pending.push(() => orig(type, d, f)); };
+    const flush = () => { while (pending.length) pending.shift()(); };
+    const ana = { _id: 'user//ana', domain: '' }, ivo = { _id: 'user//ivo', domain: '' };
+    const rows = (res) => JSON.parse(res.body).rows.length;
+
+    const a = get(plugin, { api: 'serials' }, ana), b = get(plugin, { api: 'serials' }, ivo);   // at the same time
+    flush();
+    assert.strictEqual(reads, 2, 'one read of the devices and one of sysinfo');
+    assert.deepStrictEqual([rows(a), rows(b)], [4, 0], "another user's rows are never shared");
+
+    allowed = false;
+    assert.strictEqual(rows(get(plugin, { api: 'serials' }, ana)), 0, 'rights taken away: applies to kept data too');
+    assert.strictEqual(reads, 2);
+
+    get(plugin, { api: 'serials' }, { _id: 'user/other/x', domain: 'other' }); flush();
+    assert.strictEqual(reads, 4, 'another domain has its own data');
+
+    t.mock.timers.tick(10000);
+    get(plugin, { api: 'serials' }, ana); flush();
+    assert.strictEqual(reads, 6, 'read again after 10 seconds');
+});
+
+test('database error: general message for the user, details only on the server, not kept', (t) => {
+    const log = t.mock.method(console, 'error', () => { });
+    const plugin = env(() => DETAILS);
+    const db = plugin.meshServer.db, orig = db.GetAllTypeNoTypeField;
+    const user = { _id: 'user//ana', domain: '' };
+    for (const failing of ['node', 'sysinfo']) {
+        db.GetAllTypeNoTypeField = (type, d, f) => (type === failing) ? f(new Error('connect db-host:27017')) : orig(type, d, f);
+        const res = get(plugin, { api: 'serials' }, user);
+        assert.strictEqual(res.code, 500);
+        assert.ok(JSON.parse(res.body).error && !res.body.includes('db-host'));
+    }
+    assert.strictEqual(log.mock.callCount(), 2);
+    assert.ok(String(log.mock.calls[0].arguments[1]).includes('db-host'));
+    db.GetAllTypeNoTypeField = orig;
+    assert.strictEqual(JSON.parse(get(plugin, { api: 'serials' }, user).body).rows.length, 4);
+});
+
 test('routing: the page for every logged-in user, no Mesh Master tabs', () => {
     const plugin = env(() => 0);
     const user = { _id: 'user//ana', domain: '', siteadmin: 0 };
