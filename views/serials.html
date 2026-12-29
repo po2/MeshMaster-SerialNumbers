@@ -42,6 +42,36 @@
         background();
     }
 
+    // MeshCentral makes the panel's frame lower than the space there is: use all of it, down to the footer or the
+    // bottom of the window. Never more than that, so MeshCentral's page does not get a scroll bar of its own.
+    var frame = doc.getElementById('p43iframe'), own = null, fitted = null;
+    function fit() {
+        var s = frame.style, html = doc.documentElement;
+        if (s.height !== fitted) own = { height: s.height, maxHeight: s.maxHeight };      // (re)set by MeshCentral
+        if (!frame.offsetParent) return;        // panel not shown
+        var top = frame.getBoundingClientRect().top;
+        s.display = 'block';        // inline, it would leave a few pixels below for text
+        s.maxHeight = 'none';
+        // down to the bottom of the window first, then only as far as the layout around it has room
+        s.height = Math.max(html.clientHeight - top, 0) + 'px';
+        var bottom = html.clientHeight;
+        ['column_l', 'footer'].forEach(function (id) {
+            var e = doc.getElementById(id), r = (e && e.offsetHeight) ? e.getBoundingClientRect() : null;
+            if (r) bottom = Math.min(bottom, (id === 'footer') ? r.top : r.bottom);
+        });
+        var h = Math.floor(bottom - top - 4);
+        s.height = Math.max(h, 0) + 'px';
+        h -= Math.max(html.scrollHeight - html.clientHeight, 0);       // what is below the frame has to fit too
+        if (h >= 150) { s.height = h + 'px'; fitted = s.height; }
+        else { s.height = own.height; s.maxHeight = own.maxHeight; fitted = null; }      // very low window
+        styles.takeRecords();       // these changes are ours
+    }
+    var sizes = new p.ResizeObserver(fit), styles = new p.MutationObserver(fit);
+    [doc.getElementById('p43'), doc.getElementById('column_l'), doc.getElementById('footer')].forEach(function (e) { if (e) sizes.observe(e); });
+    styles.observe(frame, { attributes: true, attributeFilter: ['style'] });
+    p.addEventListener('resize', fit);
+    fit();
+
     root.style.visibility = 'hidden';       // no flash of the unstyled page
     setTimeout(show, 1500);
     sync();
@@ -51,7 +81,13 @@
     watch.observe(doc.body, { attributes: true, attributeFilter: ['class', 'style'] });
     watch.observe(doc.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
     doc.addEventListener('load', background, true);     // the page's own style sheet arrived after the copy here
-    window.addEventListener('pagehide', function () { watch.disconnect(); doc.removeEventListener('load', background, true); });
+    window.addEventListener('pagehide', function () {
+        watch.disconnect(); sizes.disconnect(); styles.disconnect();
+        doc.removeEventListener('load', background, true);
+        p.removeEventListener('resize', fit);
+        // another plugin's page gets the frame as MeshCentral made it
+        if (own && (frame.style.height === fitted)) { frame.style.height = own.height; frame.style.maxHeight = own.maxHeight; frame.style.display = ''; }
+    });
 })();
 </script>
 <style>

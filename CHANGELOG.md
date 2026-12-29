@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- The table uses the whole height of the window, without the empty space at the bottom.
+
 ## 0.4.0
 - The operating system has its own column (it can be sorted and hidden), so every computer takes a single row.
 
