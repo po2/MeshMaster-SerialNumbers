@@ -187,6 +187,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     assert.ok(!d.frame.src.includes('pin=meshmaster'), 'another plugin does not take the panel for its own');
     assert.strictEqual(d.title.innerHTML, 'Computer serial numbers');
     assert.strictEqual(d.h1.firstChild.nodeValue, '');
+    assert.ok(d.h1.classList.contains('fs-4') && d.h1.classList.contains('fw-bold'), 'title as in My Users');
     assert.strictEqual(d.back.style.display, 'none');
     assert.strictEqual(d.sub.style.display, 'none');
     assert.ok(item.classList.contains('lbbuttonsel') && !d.server.classList.contains('lbbuttonsel'));
@@ -194,6 +195,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     // elsewhere, then MeshCentral's plugin list: its own panel again
     vm.runInContext('pluginHandler.meshmasterserials.goPageEnd(42);', ctx);
     assert.strictEqual(d.h1.firstChild.nodeValue, 'My Server Plugins - ');
+    assert.ok(!d.h1.classList.contains('fs-4') && d.h1.style.backgroundImage === '', "MeshCentral's own title look is back");
     assert.strictEqual(d.back.style.display, '');
     assert.ok(!item.classList.contains('lbbuttonsel'));
 
@@ -263,7 +265,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
 test('browser: serial number search page logic', () => {
     // search + highlight in views/serials.html: matching ignores spaces/dashes
     const html = fs.readFileSync(path.join(__dirname, '..', 'views', 'serials.html'), 'utf8');
-    const script = /<script>([\s\S]*)<\/script>/.exec(html)[1].replace(/\nload\(\);\s*$/, '\n');
+    const script = /<body>[\s\S]*<script>([\s\S]*)<\/script>/.exec(html)[1].replace(/\nload\(\);\s*$/, '\n');
     const c2 = vm.createContext({ document: { body: { className: '' } } });
     vm.runInContext(script, c2);
     const r = { name: 'PC-1', serial: 'MB-1234 5678', model: 'X' };

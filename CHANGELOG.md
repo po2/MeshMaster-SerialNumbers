@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+- The page now looks like MeshCentral's own My Users page and follows MeshCentral's look: the selected theme, light/dark mode and custom CSS, also when they are changed while the page is open. Works in the new and the classic UI.
+- The toolbar stays in place while the table scrolls. Offline computers have a dimmed icon.
+
 ## 0.1.3
 - Fixed: a thin line of the scrolled rows was visible above the table header.
 

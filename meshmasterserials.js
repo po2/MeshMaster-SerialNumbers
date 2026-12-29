@@ -125,6 +125,7 @@ module.exports.meshmasterserials = function (parent) {
     obj.goPageEnd = function (x) {
         var item = document.getElementById('LeftMenuMeshMasterSerials');
         var frame = document.getElementById('p43iframe');
+        var bar = document.getElementById('page_leftbar');
         var src = (frame && frame.getAttribute('src')) || '';
         var mine = /pin=(m|%6D)eshmasterserials/i.test(src);
         var store = null;
@@ -141,6 +142,11 @@ module.exports.meshmasterserials = function (parent) {
             if (window.meshmasterSerialsH1 == null) window.meshmasterSerialsH1 = h1.firstChild.nodeValue;
             if (ours) h1.firstChild.nodeValue = '';
             else if (window.meshmasterSerialsHid && (window.meshmasterPanel !== true)) h1.firstChild.nodeValue = window.meshmasterSerialsH1;
+        }
+        // the title looks like the one of My Users in the newer UI (Bootstrap classes, no gradient)
+        if (h1 && bar && bar.querySelector('nav')) {
+            ['fs-4', 'fw-bold'].forEach(function (c) { if (ours) h1.classList.add(c); else h1.classList.remove(c); });
+            h1.style.backgroundImage = ours ? 'none' : '';
         }
         var back = document.getElementById('p43BackButton');
         if (back) { if (ours) back.style.display = 'none'; else if (window.meshmasterSerialsHid && (window.meshmasterPanel !== true)) back.style.display = ''; }

@@ -3,36 +3,98 @@
 <head>
 <meta charset="utf-8" />
 <title>Mesh Master - Serial Numbers</title>
+<script>
+"use strict";
+// The look comes from the MeshCentral page around this one: its style sheets (including the selected theme and any
+// custom CSS), light/dark mode and background are copied here, and again whenever they change.
+(function () {
+    var p, doc;
+    try { p = window.parent; if ((p === window) || !p.document.getElementById('p43iframe')) return; doc = p.document; } catch (ex) { return; }
+    var root = document.documentElement, skip = /\/(ol|ol3-contextmenu|xterm|flatpickr|select2[^\/]*?)(\.min)?\.css/i;
+    var links = [], anchor = document.currentScript;
+
+    function background() {
+        var frame = p.document.getElementById('p43iframe');
+        root.style.setProperty('--page-color', p.getComputedStyle(frame).color);
+        for (var e = frame; e; e = e.parentElement) {
+            var c = p.getComputedStyle(e).backgroundColor;
+            if (c && (c !== 'transparent') && !/^rgba\(.*,\s*0\)$/.test(c)) { root.style.setProperty('--page-bg', c); return; }
+        }
+    }
+    function show() { root.style.visibility = ''; }
+    function loaded() { background(); if (links.every(function (l) { return l.done; })) show(); }
+    function sync() {
+        var mode = doc.documentElement.getAttribute('data-bs-theme');
+        if (mode) root.setAttribute('data-bs-theme', mode); else root.removeAttribute('data-bs-theme');
+        if (document.body) document.body.classList.toggle('night', doc.body.classList.contains('night'));
+        var from = [].filter.call(doc.querySelectorAll('link[rel~="stylesheet"]'), function (l) { return l.href && !skip.test(l.href); });
+        while (links.length > from.length) links.pop().remove();
+        from.forEach(function (l, i) {
+            var mine = links[i];
+            if (!mine) {
+                mine = links[i] = document.createElement('link');
+                mine.rel = 'stylesheet';
+                mine.onload = mine.onerror = function () { mine.done = true; loaded(); };
+                anchor.parentNode.insertBefore(mine, anchor);   // before this page's own <style>
+            }
+            if (mine.href !== l.href) { mine.done = false; mine.href = l.href; }
+        });
+        background();
+    }
+
+    root.style.visibility = 'hidden';       // no flash of the unstyled page
+    setTimeout(show, 1500);
+    sync();
+    document.addEventListener('DOMContentLoaded', sync);
+    var watch = new p.MutationObserver(sync);
+    watch.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+    watch.observe(doc.body, { attributes: true, attributeFilter: ['class', 'style'] });
+    watch.observe(doc.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    doc.addEventListener('load', background, true);     // the page's own style sheet arrived after the copy here
+    window.addEventListener('pagehide', function () { watch.disconnect(); doc.removeEventListener('load', background, true); });
+})();
+</script>
 <style>
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 13px; margin: 8px; color: #222; background: #fff; }
-    h2 { font-size: 16px; margin: 4px 0 10px; }
-    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
-    #q { font-size: 15px; padding: 4px 6px; width: 360px; max-width: 100%; }
-    /* not border-collapse: collapse, its borders scroll away from the sticky header and rows show through the gap */
-    table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 6px 0; border-left: 1px solid #ccc; }
-    th, td { border: 1px solid #ccc; border-width: 0 1px 1px 0; padding: 4px 6px; text-align: left; vertical-align: top; }
-    th { border-top-width: 1px; box-shadow: 0 -2px 0 #fff; background: #eee; position: sticky; top: 0; cursor: pointer; user-select: none; white-space: nowrap; }
-    td.sn { font-family: Consolas, monospace; white-space: nowrap; }
-    .muted { color: #777; }
-    .err { color: #c00; }
-    .on { color: #090; }
-    .off { color: #aaa; }
-    mark { background: #ffe066; padding: 0; }
-    a { color: #036; cursor: pointer; }
-    button, input[type=button] { cursor: pointer; }
+    /* Only the layout and what MeshCentral's style sheets do not have. The toolbar stays, the table scrolls (as in My Users) */
+    html, body { height: 100%; }
+    body { margin: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--page-bg, #fff) !important; }
+    html:not([data-bs-theme]) body { color: var(--page-color, #222); }     /* classic UI */
+    body:not(.framed) { padding: 8px; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    h2 { font-size: 20px; margin: 4px 0 10px; }
+    .framed h2 { display: none; }
+    .style14.tools { height: auto; width: auto; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; }
+    #q { width: 300px; max-width: 100%; }
+    .tools label { margin: 0 8px; }
+    #count { margin-left: auto; padding-right: 4px; }
+    #out { flex: 1; min-height: 0; overflow: auto; }
+    /* separate borders: collapsed ones scroll away from the sticky header and rows show through the gap */
+    #out table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 0; }
+    #out th, #out td { text-align: left; vertical-align: top; }
+    #out th { position: sticky; top: 0; z-index: 1; box-shadow: 0 -2px 0 var(--page-bg, #fff); cursor: pointer; user-select: none; white-space: nowrap; }
+    #out table:not(.bs) th, #out table:not(.bs) td { padding: 4px 6px; border-bottom: 1px solid rgba(128, 128, 128, .4); }
+    #out table:not(.bs) th { background: var(--page-bg, #fff); color: gray; }
+    #out table:not(.bs) tr:hover td { background: rgba(128, 128, 128, .15); }
+    td.sn { white-space: nowrap; }
+    .pc { display: flex; }
+    .pc svg { flex: none; width: 18px; height: 18px; margin: 3px 10px 0 0; }
+    .pc svg.off { opacity: .4; }
+    .os { white-space: nowrap; }
+    .muted { opacity: .65; }
+    .err { color: #dc3545; }
+    .note { margin: 8px; }
+    mark { background: #ffe066 !important; color: #000 !important; padding: 0 !important; }
 </style>
 </head>
 <body>
 <h2>Computer serial numbers</h2>
-<div class="bar">
-    <input id="q" type="search" autofocus placeholder="Serial number, computer name or model" oninput="render()" />
-    <label><input id="onlyMissing" type="checkbox" onchange="render()" /> only without a serial number</label>
-    <input type="button" value="Download CSV" onclick="downloadCsv()" />
-    <input type="button" value="Refresh" onclick="load()" />
+<div class="tools style14">
+    <input type="button" class="btn btn-primary btn-sm" value="Download CSV" onclick="downloadCsv()" />
+    <input type="button" class="btn btn-secondary btn-sm" value="Refresh" onclick="load()" />
+    <input id="q" type="search" class="form-control-sm" autofocus placeholder="Serial number, computer name or model" oninput="render()" />
+    <label><input id="onlyMissing" type="checkbox" class="form-check-input" onchange="render()" /> only without a serial number</label>
     <span id="count" class="muted"></span>
 </div>
-<div id="out" class="muted">Loading...</div>
-<p class="muted">This is the hardware data MeshCentral keeps for every computer (as on the Details tab), from the agent's last connection, so computers that are currently offline are included. Only computers whose device details you may view are shown.</p>
+<div id="out"><p class="note muted">Loading...</p></div>
 
 <script>
 "use strict";
@@ -42,6 +104,9 @@ var COLS = [
     ['name', 'Computer'], ['group', 'Group'], ['manufacturer', 'Manufacturer'], ['model', 'Model'],
     ['serial', 'Serial number'], ['chassisSerial', 'Chassis serial number'], ['boardSerial', 'Motherboard serial number'], ['time', 'Data from']
 ];
+var NOTE = '<p class="note muted"><small>This is the hardware data MeshCentral keeps for every computer (as on the Details tab), from the agent\'s last connection, so computers that are currently offline are included. Only computers whose device details you may view are shown.</small></p>';
+// Computer icon, dimmed when offline (as the user icon in My Users)
+function icon(on) { return '<svg viewBox="0 0 18 18" fill="currentColor" role="img" class="' + (on ? 'on' : 'off') + '"><title>' + (on ? 'Online' : 'Offline') + '</title><path d="M2 1a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h5v2H4.5v2h9v-2H11v-2h5a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 2h14v8H2z"/></svg>'; }
 var SEARCH = ['serial', 'chassisSerial', 'boardSerial', 'assetTag', 'uuid', 'name', 'model', 'manufacturer'];
 
 function esc(s) { if (s == null) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -50,12 +115,12 @@ function norm(s) { return String(s || '').toLowerCase().replace(/[\s\-_.:\/]/g, 
 function fmtTime(t) { return t ? new Date(t).toLocaleDateString() : ''; }
 
 function load() {
-    document.getElementById('out').innerHTML = 'Loading...';
+    document.getElementById('out').innerHTML = '<p class="note muted">Loading...</p>';
     fetch(BASE + '&api=serials', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
-        if (d.error) { document.getElementById('out').innerHTML = '<span class="err">' + esc(d.error) + '</span>'; return; }
+        if (d.error) { document.getElementById('out').innerHTML = '<p class="note err">' + esc(d.error) + '</p>'; return; }
         rows = d.rows || [];
         render();
-    }).catch(function (e) { document.getElementById('out').innerHTML = '<span class="err">Error: ' + esc(e) + '</span>'; });
+    }).catch(function (e) { document.getElementById('out').innerHTML = '<span class="err">Error: ' + esc(e) + '</p>'; });
 }
 
 function matches(r, q) {
@@ -87,16 +152,16 @@ function render() {
         return String(x || '').localeCompare(String(y || ''), undefined, { sensitivity: 'base', numeric: true }) * sortDir;
     });
     document.getElementById('count').innerHTML = 'Showing ' + shown.length + ' of ' + rows.length + ' computers';
-    if (rows.length === 0) { document.getElementById('out').innerHTML = '<span class="muted">There are no computers whose details you may view.</span>'; return; }
-    if (shown.length === 0) { document.getElementById('out').innerHTML = '<span class="muted">No computer matches the search.</span>'; return; }
-    var h = '<table><tr>';
+    if (rows.length === 0) { document.getElementById('out').innerHTML = '<p class="note muted">There are no computers whose details you may view.</p>'; return; }
+    if (shown.length === 0) { document.getElementById('out').innerHTML = '<p class="note muted">No computer matches the search.</p>'; return; }
+    var h = '<table class="table table-hover' + (document.documentElement.hasAttribute('data-bs-theme') ? ' bs' : '') + '"><thead><tr>';
     for (var c = 0; c < COLS.length; c++) h += '<th onclick="sortBy(\'' + COLS[c][0] + '\')">' + COLS[c][1] + (sortKey === COLS[c][0] ? (sortDir > 0 ? ' ▲' : ' ▼') : '') + '</th>';
-    h += '</tr>';
+    h += '</tr></thead><tbody>';
     var max = 2000;
     for (var i = 0; i < shown.length && i < max; i++) {
         var r = shown[i];
-        h += '<tr><td><span class="' + (r.online ? 'on' : 'off') + '" title="' + (r.online ? 'Online' : 'Offline') + '">●</span> <a onclick="openDevice(' + i + ')">' + hl(r.name, q) + '</a>'
-            + (r.os ? '<div class="muted">' + esc(r.os) + '</div>' : '') + '</td>'
+        h += '<tr><td><div class="pc">' + icon(r.online) + '<div><a href="#" onclick="openDevice(' + i + '); return false">' + hl(r.name, q) + '</a>'
+            + (r.os ? '<div class="os muted">' + esc(r.os) + '</div>' : '') + '</div></div></td>'
             + '<td>' + esc(r.group) + '</td>'
             + '<td>' + hl(r.manufacturer, q) + '</td>'
             + '<td>' + hl(r.model, q) + '</td>'
@@ -105,9 +170,9 @@ function render() {
             + '<td class="sn">' + (r.boardSerial ? hl(r.boardSerial, q) : '') + '</td>'
             + '<td>' + (r.noInfo ? '<span class="muted" title="The agent has not sent any hardware data yet">no data</span>' : esc(fmtTime(r.time))) + '</td></tr>';
     }
-    h += '</table>';
-    if (shown.length > max) h += '<div class="muted">Showing the first ' + max + ' – narrow the search or download the CSV.</div>';
-    document.getElementById('out').innerHTML = h;
+    h += '</tbody></table>';
+    if (shown.length > max) h += '<p class="note muted">Showing the first ' + max + ' – narrow the search or download the CSV.</p>';
+    document.getElementById('out').innerHTML = h + NOTE;
 }
 
 // Opens the device in MeshCentral (this page normally runs in an iframe of the MeshCentral UI)
@@ -138,7 +203,7 @@ function downloadCsv() {
 }
 
 // Inside MeshCentral (iframe) the panel already shows the title
-try { if (window.top !== window) document.querySelector('h2').style.display = 'none'; } catch (ex) { }
+try { if (window.top !== window) document.body.classList.add('framed'); } catch (ex) { }
 load();
 </script>
 </body>
