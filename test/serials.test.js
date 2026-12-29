@@ -202,7 +202,7 @@ test('browser: left menu item + panel, next to Mesh Master', () => {
     // panel 43 already showing Mesh Master: every plugin is told (go() reports nothing then)
     const d7 = fakeDom(true), hooks = [];
     const ctx7 = load(d7, { xxcurrentView: 43, go: () => { } });
-    vm.runInContext('window.meshmasterPanel = true; pluginHandler.callHook = function (h, x) { pluginHandler.called = h + ' ' + x; };', ctx7);
+    vm.runInContext('window.meshmasterPanel = true; pluginHandler.callHook = function (h, x) { pluginHandler.called = h + " " + x; };', ctx7);
     vm.runInContext('pluginHandler.meshmasterserials.openMain();', ctx7);
     assert.strictEqual(vm.runInContext('pluginHandler.called', ctx7), 'goPageEnd 43');
     assert.strictEqual(vm.runInContext('window.meshmasterPanel', ctx7), false, "Mesh Master's page is gone");
