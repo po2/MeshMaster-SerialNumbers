@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Computers have the same icons as in MeshCentral's device list (desktop, laptop, server...), gray when offline.
+
 ## 0.3.0
 - New **Columns** icon on the right of the toolbar: choose which columns the table shows. The choice is kept in the browser. *Asset tag* and *UUID* can be shown too (hidden by default).
 

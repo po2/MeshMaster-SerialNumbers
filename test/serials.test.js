@@ -5,7 +5,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), vm = requi
 
 const DETAILS = 0x00100000;
 const NODES = [
-    { _id: 'node//dell', name: 'PC-Accounting', meshid: 'mesh//office', osdesc: 'Windows 11 Pro' },
+    { _id: 'node//dell', name: 'PC-Accounting', icon: 2, meshid: 'mesh//office', osdesc: 'Windows 11 Pro' },
     { _id: 'node//oem', name: 'pc-warehouse', meshid: 'mesh//office', osdesc: 'Windows 10 Pro' },
     { _id: 'node//lin', name: 'server1', meshid: 'mesh//srv', osdesc: 'Ubuntu 24.04' },
     { _id: 'node//new', name: 'New', meshid: 'mesh//office', osdesc: 'Windows 11' },
@@ -50,6 +50,8 @@ test('rows: serials, placeholders, fallbacks', () => {
     assert.strictEqual(dell.model, 'OptiPlex 7090');
     assert.strictEqual(dell.online, true);
     assert.strictEqual(dell.group, 'Office');
+    assert.strictEqual(dell.icon, 2);
+    assert.strictEqual(rows[2].icon, 1, 'default icon');
     const oem = rows[2];
     assert.strictEqual(oem.serial, '', 'O.E.M. placeholder is not a serial');
     assert.strictEqual(oem.chassisSerial, '');
@@ -291,6 +293,9 @@ test('browser: choice of columns', () => {
     };
     let p = open();
     assert.deepStrictEqual(p.heads(), ['Computer', 'Group', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'Data from']);
+    assert.ok(p.els.out.innerHTML.includes('class="pcicon j1 gray"'), 'offline icon');
+    p.run('rows[0].online = true; rows[0].icon = 3; render();');
+    assert.ok(p.els.out.innerHTML.includes('class="pcicon j3"'), 'online icon');
     p.run('setColumn("uuid", true); sortBy("group"); setColumn("group", false); setColumn("name", false);');
     const want = ['Computer', 'Manufacturer', 'Model', 'Serial number', 'Chassis serial number', 'Motherboard serial number', 'UUID', 'Data from'];
     assert.deepStrictEqual(p.heads(), want, 'the name always stays');

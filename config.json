@@ -1,7 +1,7 @@
 {
   "name": "Mesh Master - Serial Numbers",
   "shortName": "meshmasterserials",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "po2",
   "description": "Search the computers' serial numbers (BIOS, motherboard, chassis), manufacturer and model, from the data MeshCentral already has.",
   "hasAdminPanel": true,

@@ -84,8 +84,10 @@
     #out table:not(.bs) tr:hover td { background: rgba(128, 128, 128, .15); }
     td.sn { white-space: nowrap; }
     .pc { display: flex; }
-    .pc svg { flex: none; width: 18px; height: 18px; margin: 3px 10px 0 0; }
-    .pc svg.off { opacity: .4; }
+    .pcicon { flex: none; margin: 4px 10px 0 0; }
+    html:not([data-bs-theme]) .pcicon { margin-top: 0; }
+    body:not(.framed) .pcicon { width: 16px; height: 16px; background: url(images/icons16.png) calc(var(--n) * -16px) 0; }
+    body:not(.framed) .gray { filter: grayscale(100%) opacity(60%); }
     .os { white-space: nowrap; }
     .muted { opacity: .65; }
     .err { color: #dc3545; }
@@ -122,8 +124,11 @@ var COLS = [
 ];
 var STORE = 'meshmasterserialsColumns', choice = readChoice();      // { column: shown }, only what the user changed
 var NOTE = '<p class="note muted"><small>This is the hardware data MeshCentral keeps for every computer (as on the Details tab), from the agent\'s last connection, so computers that are currently offline are included. Only computers whose device details you may view are shown.</small></p>';
-// Computer icon, dimmed when offline (as the user icon in My Users)
-function icon(on) { return '<svg viewBox="0 0 18 18" fill="currentColor" role="img" class="' + (on ? 'on' : 'off') + '"><title>' + (on ? 'Online' : 'Offline') + '</title><path d="M2 1a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h5v2H4.5v2h9v-2H11v-2h5a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 2h14v8H2z"/></svg>'; }
+// The device's icon as in MeshCentral's own device list (style sheet classes j1, j2... and gray when offline)
+function icon(r) {
+    var n = parseInt(r.icon) || 1, state = r.online ? 'Online' : 'Offline';
+    return '<div class="pcicon j' + n + (r.online ? '' : ' gray') + '" style="--n:' + (n - 1) + '" role="img" title="' + state + '" aria-label="' + state + '"></div>';
+}
 var SEARCH = ['serial', 'chassisSerial', 'boardSerial', 'assetTag', 'uuid', 'name', 'model', 'manufacturer'];
 
 function esc(s) { if (s == null) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -191,7 +196,7 @@ function sortBy(k) { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; 
 
 function td(k, r, i, q) {
     switch (k) {
-        case 'name': return '<td><div class="pc">' + icon(r.online) + '<div><a href="#" onclick="openDevice(' + i + '); return false">' + hl(r.name, q) + '</a>'
+        case 'name': return '<td><div class="pc">' + icon(r) + '<div><a href="#" onclick="openDevice(' + i + '); return false">' + hl(r.name, q) + '</a>'
             + (r.os ? '<div class="os muted">' + esc(r.os) + '</div>' : '') + '</div></div></td>';
         case 'group': return '<td>' + esc(r.group) + '</td>';
         case 'manufacturer': case 'model': return '<td>' + hl(r[k], q) + '</td>';
