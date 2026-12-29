@@ -11,7 +11,7 @@
     /* not border-collapse: collapse, its borders scroll away from the sticky header and rows show through the gap */
     table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 6px 0; border-left: 1px solid #ccc; }
     th, td { border: 1px solid #ccc; border-width: 0 1px 1px 0; padding: 4px 6px; text-align: left; vertical-align: top; }
-    th { border-top-width: 1px; background: #eee; position: sticky; top: 0; cursor: pointer; user-select: none; white-space: nowrap; }
+    th { border-top-width: 1px; box-shadow: 0 -2px 0 #fff; background: #eee; position: sticky; top: 0; cursor: pointer; user-select: none; white-space: nowrap; }
     td.sn { font-family: Consolas, monospace; white-space: nowrap; }
     .muted { color: #777; }
     .err { color: #c00; }
