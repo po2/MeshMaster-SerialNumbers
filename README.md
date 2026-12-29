@@ -2,8 +2,6 @@
 
 Plugin za [MeshCentral](https://github.com/Ylianst/MeshCentral) za **pretragu serijskih brojeva računala**: serijski broj (BIOS), serijski broj kućišta i matične ploče, proizvođač, model, asset tag i UUID.
 
-Izdvojen je iz plugina Mesh Master i radi samostalno. Mogu biti instalirana oba plugina istovremeno.
-
 ## Kako radi
 
 - **Otvaranje:** ikona barkoda na dnu lijevog izbornika MeshCentrala (novo i klasično sučelje). Stranica se otvara u MeshCentralu i ostaje otvorena nakon F5.
@@ -27,7 +25,7 @@ Stranica je dostupna **svim prijavljenim korisnicima**. Svaki korisnik vidi samo
    `https://raw.githubusercontent.com/po2/MeshMaster-SerialNumbers/main/config.json`
 3. Uključite plugin (**Enable**) i ponovno pokrenite MeshCentral server, zatim F5 u pregledniku.
 
-Ručna instalacija (razvoj): kopirajte repozitorij u `meshcentral-data/plugins/meshmasterserials` i dodajte `"plugins": { "enabled": true, "list": ["meshmasterserials"] }` u `settings` (uz Mesh Master: `["meshmaster", "meshmasterserials"]`).
+Ručna instalacija (razvoj): kopirajte repozitorij u `meshcentral-data/plugins/meshmasterserials` i dodajte `"plugins": { "enabled": true, "list": ["meshmasterserials"] }` u `settings`.
 
 ## Arhitektura
 

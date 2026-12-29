@@ -5,7 +5,7 @@
  * user, from the system information MeshCentral already keeps (lib/serials.js). Nothing runs on the agents.
  *
  * Opened from its own item in MeshCentral's left menu, in the plugin panel (43).
- * It can be installed next to Mesh Master (shortName "meshmaster"): its own ids and its own session keys.
+ * It can be installed next to other plugins: its own ids and its own session keys.
  */
 "use strict";
 
@@ -41,7 +41,7 @@ module.exports.meshmasterserials = function (parent) {
         var bar = document.getElementById('page_leftbar');
         if ((bar == null) || (document.getElementById('LeftMenuMeshMasterSerials') != null)) return;
         var nav = bar.querySelector('nav');
-        // some space between MeshCentral's own menu and the plugin items (Mesh Master adds its own)
+        // some space between MeshCentral's own menu and the plugin items (another plugin may already have added one)
         var sep = null;
         if (document.getElementById('LeftMenuMeshMasterSep') == null) {
             sep = document.createElement('div');
@@ -69,7 +69,7 @@ module.exports.meshmasterserials = function (parent) {
         item.tabIndex = 0;
         item.onclick = function (e) { if (e) e.preventDefault(); pluginHandler.meshmasterserials.openMain(); return false; };
         item.onkeypress = function (e) { if (e.key == 'Enter') pluginHandler.meshmasterserials.openMain(); };
-        // Another plugin (e.g. Mesh Master) opening its page while panel 43 is shown changes the panel's address
+        // Another plugin opening its page while panel 43 is shown changes the panel's address
         // without a page change hook: then this item is no longer the selected one
         var frame = document.getElementById('p43iframe');
         if (frame && (typeof MutationObserver != 'undefined')) {
@@ -102,20 +102,20 @@ module.exports.meshmasterserials = function (parent) {
     };
 
     // Opens the search in MeshCentral's plugin panel (43).
-    // "%6D" is "m": the address the server reads is pin=meshmasterserials, but the text "pin=meshmaster" is not in
-    // it, so Mesh Master (which looks for that text in the panel's address) does not take the panel for its own.
+    // "%6D" is "m": the address the server reads is pin=meshmasterserials, but that text is not
+    // in it literally, so a plugin that looks for a similar name in the panel's address does not take the panel for its own.
     obj.openMain = function () {
         var url = '/pluginadmin.ashx?pin=%6Deshmasterserials';
         var frame = document.getElementById('p43iframe');
         if ((frame == null) || (typeof go != 'function')) { window.open(url); return; }
         var shown = (typeof xxcurrentView != 'undefined') && (xxcurrentView == 43);
         window.meshmasterSerialsPanel = true;
-        window.meshmasterPanel = false;      // Mesh Master's panel flag: its page is no longer shown
+        window.meshmasterPanel = false;      // another plugin's panel flag: its page is no longer shown
         document.getElementById('p43title').innerHTML = 'Serijski brojevi računala';
         frame.src = url;
         go(43);
-        // go() does not report the page change when panel 43 is already shown (e.g. Mesh Master's page,
-        // or after a reload): tell every plugin, so Mesh Master also sees that its page is gone
+        // go() does not report the page change when panel 43 is already shown (e.g. another plugin's page,
+        // or after a reload): tell every plugin, so the one whose page was shown also sees that it is gone
         if (shown && (typeof pluginHandler.callHook == 'function')) pluginHandler.callHook('goPageEnd', 43);
         else pluginHandler.meshmasterserials.goPageEnd(43);
     };
@@ -135,7 +135,7 @@ module.exports.meshmasterserials = function (parent) {
         }
         if ((x != 43) || !mine) window.meshmasterSerialsPanel = false;
         var ours = (x == 43) && mine && (window.meshmasterSerialsPanel === true);
-        // the title and back button are shared with MeshCentral (and Mesh Master): only touched while ours is shown
+        // the title and back button are shared with MeshCentral and other plugins: only touched while ours is shown
         var h1 = document.querySelector('#p43 h1');
         if (h1 && h1.firstChild && (h1.firstChild.nodeType == 3)) {
             if (window.meshmasterSerialsH1 == null) window.meshmasterSerialsH1 = h1.firstChild.nodeValue;
@@ -152,7 +152,7 @@ module.exports.meshmasterserials = function (parent) {
             var others = document.querySelectorAll('#page_leftbar .lbbuttonsel, #page_leftbar .lbbuttonsel2');
             for (var i = 0; i < others.length; i++) if (others[i] !== item) { others[i].classList.remove('lbbuttonsel'); others[i].classList.remove('lbbuttonsel2'); }
         };
-        // again after the other plugins' page-change hooks (Mesh Master puts its title back on a panel that is not its own)
+        // again after the other plugins' page-change hooks (one may put its title back on a panel that is not its own)
         if (ours) { hide(); setTimeout(function () { if (window.meshmasterSerialsHid) hide(); }, 0); }
         window.meshmasterSerialsHid = ours;
         if (store) {

@@ -119,13 +119,13 @@ test('database error: general message for the user, details only on the server, 
     assert.strictEqual(JSON.parse(get(plugin, { api: 'serials' }, user).body).rows.length, 4);
 });
 
-test('routing: the page for every logged-in user, no Mesh Master tabs', () => {
+test('routing: the page for every logged-in user, no tabs', () => {
     const plugin = env(() => 0);
     const user = { _id: 'user//ana', domain: '', siteadmin: 0 };
     for (const u of [user, { _id: 'user//admin', domain: '', siteadmin: 0xFFFFFFFF }]) {
         const page = get(plugin, {}, u);
         assert.ok(/Serijski brojevi računala/.test(page.body));
-        assert.ok(!page.body.includes('class="tabs"') && !page.body.includes('Speedtest'), 'no links to Mesh Master');
+        assert.ok(!page.body.includes('class="tabs"') && !page.body.includes('Speedtest'), 'no links to other pages');
         assert.ok(page.body.includes("pin=meshmasterserials"));
     }
     assert.strictEqual(get(plugin, {}, null).code, 401);
@@ -159,7 +159,7 @@ function fakeDom(modern) {
     return { document, els, nav, bar, server, h1, back, sub, frame, title };
 }
 
-test('browser: left menu item + panel, next to Mesh Master', () => {
+test('browser: left menu item + panel, next to another plugin', () => {
     const plugin = require('../meshmasterserials.js').meshmasterserials({ parent: { debug() { } } });
     assert.deepStrictEqual(plugin.exports, ['onWebUIStartupEnd', 'openMain', 'restore', 'goPageEnd']);
     const load = (dom, extra) => {
@@ -184,7 +184,7 @@ test('browser: left menu item + panel, next to Mesh Master', () => {
     item.onclick();
     assert.deepStrictEqual(pages, [43]);
     assert.strictEqual(d.frame.src, '/pluginadmin.ashx?pin=%6Deshmasterserials');
-    assert.ok(!d.frame.src.includes('pin=meshmaster'), 'Mesh Master does not take the panel for its own');
+    assert.ok(!d.frame.src.includes('pin=meshmaster'), 'another plugin does not take the panel for its own');
     assert.strictEqual(d.title.innerHTML, 'Serijski brojevi računala');
     assert.strictEqual(d.h1.firstChild.nodeValue, '');
     assert.strictEqual(d.back.style.display, 'none');
@@ -197,15 +197,15 @@ test('browser: left menu item + panel, next to Mesh Master', () => {
     assert.strictEqual(d.back.style.display, '');
     assert.ok(!item.classList.contains('lbbuttonsel'));
 
-    // another plugin's page (e.g. Mesh Master's) in panel 43: left alone
+    // another plugin's page in panel 43: left alone
     d.frame.src = '/pluginadmin.ashx?pin=meshmaster';
-    d.h1.firstChild.nodeValue = ''; d.back.style.display = 'none';      // as Mesh Master leaves them
+    d.h1.firstChild.nodeValue = ''; d.back.style.display = 'none';      // as that plugin leaves them
     vm.runInContext('pluginHandler.meshmasterserials.goPageEnd(43);', ctx);
-    assert.strictEqual(d.h1.firstChild.nodeValue, '', 'Mesh Master title not touched');
+    assert.strictEqual(d.h1.firstChild.nodeValue, '', 'its title not touched');
     assert.strictEqual(d.back.style.display, 'none');
     assert.ok(!item.classList.contains('lbbuttonsel'));
 
-    // with Mesh Master's item already there: no second separator
+    // with another plugin's item already there: no second separator
     const dm = fakeDom(true);
     const mmSep = dm.document.createElement('div'); mmSep.id = 'LeftMenuMeshMasterSep';
     vm.runInContext('pluginHandler.meshmasterserials.onWebUIStartupEnd();', load(dm));
@@ -244,13 +244,13 @@ test('browser: left menu item + panel, next to Mesh Master', () => {
     assert.strictEqual(d5.frame.src, '/pluginadmin.ashx?pin=%6Deshmasterserials');
     assert.ok(stopped);
 
-    // panel 43 already showing Mesh Master: every plugin is told (go() reports nothing then)
+    // panel 43 already showing another plugin: every plugin is told (go() reports nothing then)
     const d7 = fakeDom(true), hooks = [];
     const ctx7 = load(d7, { xxcurrentView: 43, go: () => { } });
     vm.runInContext('window.meshmasterPanel = true; pluginHandler.callHook = function (h, x) { pluginHandler.called = h + " " + x; };', ctx7);
     vm.runInContext('pluginHandler.meshmasterserials.openMain();', ctx7);
     assert.strictEqual(vm.runInContext('pluginHandler.called', ctx7), 'goPageEnd 43');
-    assert.strictEqual(vm.runInContext('window.meshmasterPanel', ctx7), false, "Mesh Master's page is gone");
+    assert.strictEqual(vm.runInContext('window.meshmasterPanel', ctx7), false, "the other plugin's page is gone");
 
     // classic UI: SVG tile
     const d3 = fakeDom(false);
