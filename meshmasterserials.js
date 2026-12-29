@@ -65,7 +65,7 @@ module.exports.meshmasterserials = function (parent) {
             bar.appendChild(item);
         }
         item.id = 'LeftMenuMeshMasterSerials';
-        item.title = 'Serijski brojevi računala';
+        item.title = 'Computer serial numbers';
         item.tabIndex = 0;
         item.onclick = function (e) { if (e) e.preventDefault(); pluginHandler.meshmasterserials.openMain(); return false; };
         item.onkeypress = function (e) { if (e.key == 'Enter') pluginHandler.meshmasterserials.openMain(); };
@@ -111,7 +111,7 @@ module.exports.meshmasterserials = function (parent) {
         var shown = (typeof xxcurrentView != 'undefined') && (xxcurrentView == 43);
         window.meshmasterSerialsPanel = true;
         window.meshmasterPanel = false;      // another plugin's panel flag: its page is no longer shown
-        document.getElementById('p43title').innerHTML = 'Serijski brojevi računala';
+        document.getElementById('p43title').innerHTML = 'Computer serial numbers';
         frame.src = url;
         go(43);
         // go() does not report the page change when panel 43 is already shown (e.g. another plugin's page,

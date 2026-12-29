@@ -5,11 +5,11 @@ const fs = require('fs'), os = require('os'), path = require('path'), vm = requi
 
 const DETAILS = 0x00100000;
 const NODES = [
-    { _id: 'node//dell', name: 'PC-Racunovodstvo', meshid: 'mesh//ured', osdesc: 'Windows 11 Pro' },
-    { _id: 'node//oem', name: 'pc-skladiste', meshid: 'mesh//ured', osdesc: 'Windows 10 Pro' },
+    { _id: 'node//dell', name: 'PC-Accounting', meshid: 'mesh//office', osdesc: 'Windows 11 Pro' },
+    { _id: 'node//oem', name: 'pc-warehouse', meshid: 'mesh//office', osdesc: 'Windows 10 Pro' },
     { _id: 'node//lin', name: 'server1', meshid: 'mesh//srv', osdesc: 'Ubuntu 24.04' },
-    { _id: 'node//new', name: 'Novi', meshid: 'mesh//ured', osdesc: 'Windows 11' },
-    { _id: 'node//gone', name: 'Obrisana grupa', meshid: 'mesh//deleted' }
+    { _id: 'node//new', name: 'New', meshid: 'mesh//office', osdesc: 'Windows 11' },
+    { _id: 'node//gone', name: 'Deleted group', meshid: 'mesh//deleted' }
 ];
 const SYSINFO = [
     { _id: 'sinode//dell', time: 1764800000000, hardware: { identifiers: { bios_serial: 'TEST001', board_serial: '/TEST001/BOARD001/', chassis_serial: 'TEST001', chassis_manufacturer: 'Dell Inc.', product_name: 'OptiPlex 7090', product_uuid: '00000000-0000-0000-0000-000000000001' } } },
@@ -21,7 +21,7 @@ function env(rightsFor) {
     const datapath = fs.mkdtempSync(path.join(os.tmpdir(), 'mmserials-'));
     const webserver = {
         wsagents: { 'node//dell': {} },
-        meshes: { 'mesh//ured': { name: 'Ured' }, 'mesh//srv': { name: 'Serveri' }, 'mesh//deleted': { name: 'X', deleted: true } },
+        meshes: { 'mesh//office': { name: 'Office' }, 'mesh//srv': { name: 'Servers' }, 'mesh//deleted': { name: 'X', deleted: true } },
         users: {},
         GetNodeRights: (user, meshid, nodeid) => rightsFor(user, meshid, nodeid)
     };
@@ -43,13 +43,13 @@ test('rows: serials, placeholders, fallbacks', () => {
     const plugin = env(() => 0xFFFFFFFF);
     const res = get(plugin, { api: 'serials' }, { _id: 'user//admin', domain: '', siteadmin: 0xFFFFFFFF });
     const rows = JSON.parse(res.body).rows;
-    assert.deepStrictEqual(rows.map((r) => r.name), ['Novi', 'PC-Racunovodstvo', 'pc-skladiste', 'server1'], 'deleted group left out, sorted by name');
+    assert.deepStrictEqual(rows.map((r) => r.name), ['New', 'PC-Accounting', 'pc-warehouse', 'server1'], 'deleted group left out, sorted by name');
     const dell = rows[1];
     assert.strictEqual(dell.serial, 'TEST001');
     assert.strictEqual(dell.manufacturer, 'Dell Inc.');
     assert.strictEqual(dell.model, 'OptiPlex 7090');
     assert.strictEqual(dell.online, true);
-    assert.strictEqual(dell.group, 'Ured');
+    assert.strictEqual(dell.group, 'Office');
     const oem = rows[2];
     assert.strictEqual(oem.serial, '', 'O.E.M. placeholder is not a serial');
     assert.strictEqual(oem.chassisSerial, '');
@@ -64,8 +64,8 @@ test('rows: serials, placeholders, fallbacks', () => {
 
 test('rights: every user sees only devices with the Device Details right', () => {
     const plugin = env((user, meshid) => {
-        if (user._id === 'user//ana') return meshid === 'mesh//ured' ? (DETAILS | 8) : 0;        // details on "Ured" only
-        if (user._id === 'user//ivo') return meshid === 'mesh//ured' ? 8 : 0;                    // remote control without details
+        if (user._id === 'user//ana') return meshid === 'mesh//office' ? (DETAILS | 8) : 0;        // details on "Office" only
+        if (user._id === 'user//ivo') return meshid === 'mesh//office' ? 8 : 0;                    // remote control without details
         return 0;
     });
     const ana = JSON.parse(get(plugin, { api: 'serials' }, { _id: 'user//ana', domain: '', siteadmin: 0 }).body).rows;
@@ -124,7 +124,7 @@ test('routing: the page for every logged-in user, no tabs', () => {
     const user = { _id: 'user//ana', domain: '', siteadmin: 0 };
     for (const u of [user, { _id: 'user//admin', domain: '', siteadmin: 0xFFFFFFFF }]) {
         const page = get(plugin, {}, u);
-        assert.ok(/Serijski brojevi računala/.test(page.body));
+        assert.ok(/Computer serial numbers/.test(page.body));
         assert.ok(!page.body.includes('class="tabs"') && !page.body.includes('Speedtest'), 'no links to other pages');
         assert.ok(page.body.includes("pin=meshmasterserials"));
     }
@@ -185,7 +185,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     assert.deepStrictEqual(pages, [43]);
     assert.strictEqual(d.frame.src, '/pluginadmin.ashx?pin=%6Deshmasterserials');
     assert.ok(!d.frame.src.includes('pin=meshmaster'), 'another plugin does not take the panel for its own');
-    assert.strictEqual(d.title.innerHTML, 'Serijski brojevi računala');
+    assert.strictEqual(d.title.innerHTML, 'Computer serial numbers');
     assert.strictEqual(d.h1.firstChild.nodeValue, '');
     assert.strictEqual(d.back.style.display, 'none');
     assert.strictEqual(d.sub.style.display, 'none');

@@ -1,10 +1,14 @@
 # Changelog
 
+## 0.1.2
+- The whole plugin is now in English: page, menu item, messages, CSV headers and file name, and documentation.
+- Dates are shown in the format of the user's browser.
+
 ## 0.1.1
-- Greška baze: korisnik vidi općenitu poruku, a tehnički detalji ostaju u ispisu servera.
-- Manje opterećenje: podaci se iz baze čitaju najviše jednom u 10 sekundi. Prava se i dalje provjeravaju pri svakom zahtjevu.
+- Database error: the user sees a general message, the technical details stay in the server output.
+- Less load: the data is read from the database at most once every 10 seconds. Rights are still checked on every request.
 
 ## 0.1.0
-- Prva verzija: pretraga serijskih brojeva računala (BIOS, kućište, matična ploča), proizvođača i modela.
-- Vlastita ikona (barkod) u lijevom izborniku. Stranica se otvara u MeshCentral panelu i ostaje otvorena nakon F5.
-- Pretraga, sortiranje, filter „samo bez serijskog broja“, CSV i otvaranje računala u MeshCentralu. Vide se samo računala s pravom „Device Details“.
+- First version: search for the computers' serial numbers (BIOS, chassis, motherboard), manufacturer and model.
+- Own icon (barcode) in the left menu. The page opens in the MeshCentral panel and stays open after F5.
+- Search, sorting, "only without a serial number" filter, CSV and opening a computer in MeshCentral. Only computers with the "Device Details" right are shown.

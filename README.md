@@ -1,52 +1,52 @@
 # Mesh Master - Serial Numbers – MeshCentral plugin
 
-Plugin za [MeshCentral](https://github.com/Ylianst/MeshCentral) za **pretragu serijskih brojeva računala**: serijski broj (BIOS), serijski broj kućišta i matične ploče, proizvođač, model, asset tag i UUID.
+A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin to **search the serial numbers of your computers**: serial number (BIOS), chassis and motherboard serial numbers, manufacturer, model, asset tag and UUID.
 
-## Kako radi
+## How it works
 
-- **Otvaranje:** ikona barkoda na dnu lijevog izbornika MeshCentrala (novo i klasično sučelje). Stranica se otvara u MeshCentralu i ostaje otvorena nakon F5.
-- **Pretraga:** po serijskom broju (svih vrsta), nazivu računala, proizvođaču, modelu, asset tagu i UUID-u. Razmaci, crtice, točke i kose crte se zanemaruju, a pronađeni dio je označen.
-- **Popis:** računalo (s oznakom online/offline i OS-om), grupa, proizvođač, model, serijski brojevi i datum podataka. Sortira se klikom na zaglavlje.
-- **Filter i akcije:** filter *samo bez serijskog broja*, **Preuzmi CSV** (prikazani redovi, za Excel: `;`, UTF-8) i **Osvježi**. Klik na računalo otvara ga u MeshCentralu.
-- **Izvor podataka:** isti kao na kartici *Details* uređaja, koje MeshCentral sprema pri spajanju agenta. Na računalima se ništa ne pokreće, a uključena su i offline računala s posljednjim poznatim podacima.
-- **Lažne vrijednosti** koje proizvođači upisuju umjesto serijskog broja (npr. „To be filled by O.E.M.“, „Default string“, „System Serial Number“, „0000000“) prikazuju se kao prazne.
+- **Opening:** the barcode icon at the bottom of MeshCentral's left menu (new and classic UI). The page opens inside MeshCentral and stays open after F5.
+- **Search:** by serial number (all kinds), computer name, manufacturer, model, asset tag and UUID. Spaces, dashes, underscores, dots, colons and slashes are ignored, and the matching part is highlighted.
+- **List:** computer (with online/offline mark and OS), group, manufacturer, model, serial numbers and the date of the data. Click a header to sort.
+- **Filter and actions:** the *only without a serial number* filter, **Download CSV** (the rows shown, for Excel: `;`, UTF-8) and **Refresh**. Click a computer to open it in MeshCentral.
+- **Data source:** the same as the device's *Details* tab, which MeshCentral saves when the agent connects. Nothing runs on the computers, and offline computers are included with their last known data.
+- **Placeholder values** that manufacturers enter instead of a serial number (e.g. "To be filled by O.E.M.", "Default string", "System Serial Number", "0000000") are shown as empty.
 
-## Prava
+## Permissions
 
-Stranica je dostupna **svim prijavljenim korisnicima**. Svaki korisnik vidi samo računala na kojima ima pravo **Device Details** (ili puna prava).
+The page is available to **all logged-in users**. Each user sees only the computers on which they have the **Device Details** right (or full rights).
 
-## Instalacija
+## Installation
 
-1. U `meshcentral-data/config.json` uključite pluginove:
+1. Enable plugins in `meshcentral-data/config.json`:
    ```json
    "settings": { "plugins": { "enabled": true } }
    ```
-2. Ponovno pokrenite MeshCentral, zatim **My Server → Plugins → Download plugin** i upišite URL:
+2. Restart MeshCentral, then go to **My Server → Plugins → Download plugin** and enter the URL:
    `https://raw.githubusercontent.com/po2/MeshMaster-SerialNumbers/main/config.json`
-3. Uključite plugin (**Enable**) i ponovno pokrenite MeshCentral server, zatim F5 u pregledniku.
+3. Enable the plugin (**Enable**) and restart the MeshCentral server, then press F5 in the browser.
 
-Ručna instalacija (razvoj): kopirajte repozitorij u `meshcentral-data/plugins/meshmasterserials` i dodajte `"plugins": { "enabled": true, "list": ["meshmasterserials"] }` u `settings`.
+Manual installation (development): copy the repository to `meshcentral-data/plugins/meshmasterserials` and add `"plugins": { "enabled": true, "list": ["meshmasterserials"] }` to `settings`.
 
-## Arhitektura
+## Architecture
 
 ```
-config.json              opis plugina za MeshCentral (shortName meshmasterserials)
-meshmasterserials.js     plugin: stranica, stavka u lijevom izborniku, panel
-lib/serials.js           čitanje serijskih brojeva iz MeshCentral baze (dokumenti sysinfo) i provjera prava
-views/serials.html       stranica pretrage
-test/serials.test.js     testovi (npm test)
+config.json              plugin description for MeshCentral (shortName meshmasterserials)
+meshmasterserials.js     plugin: page, left menu item, panel
+lib/serials.js           reads the serial numbers from the MeshCentral database (sysinfo documents) and checks the rights
+views/serials.html       search page
+test/serials.test.js     tests (npm test)
 ```
 
-Stranica je na `pluginadmin.ashx?pin=meshmasterserials`, a podaci (JSON) na `&api=serials`.
+The page is at `pluginadmin.ashx?pin=meshmasterserials` and the data (JSON) at `&api=serials`.
 
-## Testovi
+## Tests
 
 ```bash
 npm test
 ```
 
-Potreban je Node.js 18 ili noviji, bez dodatnih paketa.
+Requires Node.js 18 or newer, no other packages.
 
-## Licenca
+## License
 
 Apache-2.0
