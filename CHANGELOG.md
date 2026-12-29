@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3.0
-- New **Columns** button: choose which columns the table shows. The choice is kept in the browser. *Asset tag* and *UUID* can be shown too (hidden by default).
+- New **Columns** button on the right of the toolbar: choose which columns the table shows. The choice is kept in the browser. *Asset tag* and *UUID* can be shown too (hidden by default).
 
 ## 0.2.0
 - The page now looks like MeshCentral's own My Users page and follows MeshCentral's look: the selected theme, light/dark mode and custom CSS, also when they are changed while the page is open. Works in the new and the classic UI.

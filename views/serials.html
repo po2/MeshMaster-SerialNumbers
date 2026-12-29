@@ -64,7 +64,7 @@
     .framed h2 { display: none; }
     .style14.tools { height: auto; width: auto; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; }
     .cols { position: relative; }
-    #colmenu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; box-sizing: border-box; max-height: calc(100vh - 60px); overflow: auto; padding: 8px 12px; white-space: nowrap;
+    #colmenu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; box-sizing: border-box; max-height: calc(100vh - 60px); overflow: auto; padding: 8px 12px; white-space: nowrap;
         background: var(--bs-body-bg, var(--page-bg, #fff)); border: 1px solid rgba(128, 128, 128, .5); border-radius: 4px; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
     #colmenu[hidden] { display: none; }
     #colmenu label { display: block; margin: 0; padding: 2px 0; cursor: pointer; }
@@ -96,13 +96,13 @@
 <div class="tools style14">
     <input type="button" class="btn btn-primary btn-sm" value="Download CSV" onclick="downloadCsv()" />
     <input type="button" class="btn btn-secondary btn-sm" value="Refresh" onclick="load()" />
+    <input id="q" type="search" class="form-control-sm" autofocus placeholder="Serial number, computer name or model" oninput="render()" />
+    <label><input id="onlyMissing" type="checkbox" class="form-check-input" onchange="render()" /> only without a serial number</label>
+    <span id="count" class="muted"></span>
     <div class="cols" id="cols">
         <input type="button" id="colbtn" class="btn btn-secondary btn-sm" value="Columns" aria-haspopup="true" aria-expanded="false" aria-controls="colmenu" onclick="toggleMenu()" />
         <div id="colmenu" role="group" aria-label="Columns" hidden></div>
     </div>
-    <input id="q" type="search" class="form-control-sm" autofocus placeholder="Serial number, computer name or model" oninput="render()" />
-    <label><input id="onlyMissing" type="checkbox" class="form-check-input" onchange="render()" /> only without a serial number</label>
-    <span id="count" class="muted"></span>
 </div>
 <div id="out"><p class="note muted">Loading...</p></div>
 
