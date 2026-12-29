@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+- The page title has the same style, size and position as *My Devices*, in every theme.
+
 ## 0.4.1
 - The table uses the whole height of the window, without the empty space at the bottom.
 

@@ -143,10 +143,10 @@ module.exports.meshmasterserials = function (parent) {
             if (ours) h1.firstChild.nodeValue = '';
             else if (window.meshmasterSerialsHid && (window.meshmasterPanel !== true)) h1.firstChild.nodeValue = window.meshmasterSerialsH1;
         }
-        // the title looks like the one of My Users in the newer UI (Bootstrap classes, no gradient)
+        // in the newer UI the title looks like the one of My Devices, which is not a heading: without what themes give to headings
         if (h1 && bar && bar.querySelector('nav')) {
             ['fs-4', 'fw-bold'].forEach(function (c) { if (ours) h1.classList.add(c); else h1.classList.remove(c); });
-            h1.style.backgroundImage = ours ? 'none' : '';
+            h1.style.cssText = ours ? 'margin:0;background:none;font-family:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit;text-shadow:inherit' : '';
         }
         var back = document.getElementById('p43BackButton');
         if (back) { if (ours) back.style.display = 'none'; else if (window.meshmasterSerialsHid && (window.meshmasterPanel !== true)) back.style.display = ''; }

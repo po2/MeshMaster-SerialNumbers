@@ -189,7 +189,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     assert.ok(!d.frame.src.includes('pin=meshmaster'), 'another plugin does not take the panel for its own');
     assert.strictEqual(d.title.innerHTML, 'Computer serial numbers');
     assert.strictEqual(d.h1.firstChild.nodeValue, '');
-    assert.ok(d.h1.classList.contains('fs-4') && d.h1.classList.contains('fw-bold'), 'title as in My Users');
+    assert.ok(d.h1.classList.contains('fs-4') && d.h1.classList.contains('fw-bold'), 'title as in My Devices');
     assert.strictEqual(d.back.style.display, 'none');
     assert.strictEqual(d.sub.style.display, 'none');
     assert.ok(item.classList.contains('lbbuttonsel') && !d.server.classList.contains('lbbuttonsel'));
@@ -197,7 +197,7 @@ test('browser: left menu item + panel, next to another plugin', () => {
     // elsewhere, then MeshCentral's plugin list: its own panel again
     vm.runInContext('pluginHandler.meshmasterserials.goPageEnd(42);', ctx);
     assert.strictEqual(d.h1.firstChild.nodeValue, 'My Server Plugins - ');
-    assert.ok(!d.h1.classList.contains('fs-4') && d.h1.style.backgroundImage === '', "MeshCentral's own title look is back");
+    assert.ok(!d.h1.classList.contains('fs-4') && d.h1.style.cssText === '', "MeshCentral's own title look is back");
     assert.strictEqual(d.back.style.display, '');
     assert.ok(!item.classList.contains('lbbuttonsel'));
 
