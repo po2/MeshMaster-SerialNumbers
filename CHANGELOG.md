@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2
+- Smaller text and tighter rows in the new UI, so more data fits on the screen.
+
 ## 0.3.1
 - Computers have the same icons as in MeshCentral's device list (desktop, laptop, server...), gray when offline.
 

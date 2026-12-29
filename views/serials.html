@@ -79,13 +79,15 @@
     #out table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 0; }
     #out th, #out td { text-align: left; vertical-align: top; }
     #out th { position: sticky; top: 0; z-index: 1; box-shadow: 0 -2px 0 var(--page-bg, #fff); cursor: pointer; user-select: none; white-space: nowrap; }
+    /* newer UI: smaller than MeshCentral's own tables, so more rows and columns fit (the classic UI is 13px already) */
+    html[data-bs-theme] #out, html[data-bs-theme] .tools label, html[data-bs-theme] #count, html[data-bs-theme] #colmenu { font-size: 13px; line-height: 1.35; }
+    #out table.bs th, #out table.bs td { padding: 4px 8px; }
     #out table:not(.bs) th, #out table:not(.bs) td { padding: 4px 6px; border-bottom: 1px solid rgba(128, 128, 128, .4); }
     #out table:not(.bs) th { background: var(--page-bg, #fff); color: gray; }
     #out table:not(.bs) tr:hover td { background: rgba(128, 128, 128, .15); }
     td.sn { white-space: nowrap; }
     .pc { display: flex; }
-    .pcicon { flex: none; margin: 4px 10px 0 0; }
-    html:not([data-bs-theme]) .pcicon { margin-top: 0; }
+    .pcicon { flex: none; margin: 1px 8px 0 0; }
     body:not(.framed) .pcicon { width: 16px; height: 16px; background: url(images/icons16.png) calc(var(--n) * -16px) 0; }
     body:not(.framed) .gray { filter: grayscale(100%) opacity(60%); }
     .os { white-space: nowrap; }
